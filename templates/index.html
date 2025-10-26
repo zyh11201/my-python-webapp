@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的Python程序在线运行</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin: 25px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 25px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+            min-height: 100px;
+            transition: all 0.3s;
+        }
+
+        .loading {
+            color: #667eea;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .success {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .error {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .example {
+            background: #f1f3f4;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 Python程序在线运行器</h1>
+        <p class="subtitle">在网页中直接运行你的Python代码，无需安装任何软件</p>
+
+        <div class="input-group">
+            <label for="userInput">输入参数（可选）：</label>
+            <input type="text" id="userInput" placeholder="例如：输入一个数字计算斐波那契数列...">
+            <div class="example">
+                <strong>示例：</strong> 输入 15 计算斐波那契数列第15项
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="runPythonProgram()" id="runBtn">🚀 运行Python程序</button>
+        </div>
+
+        <div id="result">
+            运行结果将显示在这里...
+        </div>
+    </div>
+
+    <script>
+        async function runPythonProgram() {
+            const runBtn = document.getElementById('runBtn');
+            const resultDiv = document.getElementById('result');
+            const userInput = document.getElementById('userInput').value;
+
+            // 显示加载状态
+            runBtn.disabled = true;
+            runBtn.textContent = '⏳ 程序运行中...';
+            resultDiv.innerHTML = '<div class="loading">🔄 程序正在运行，请稍候...</div>';
+            resultDiv.className = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('input', userInput);
+
+                const response = await fetch('/run', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = data.result;
+                    resultDiv.className = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ ${data.result}`;
+                    resultDiv.className = 'error';
+                }
+
+            } catch (error) {
+                resultDiv.innerHTML = `❌ 网络错误: ${error.message}`;
+                resultDiv.className = 'error';
+            } finally {
+                runBtn.disabled = false;
+                runBtn.textContent = '🚀 运行Python程序';
+            }
+        }
+
+        // 按回车键也可以运行程序
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                runPythonProgram();
+            }
+        });
+    </script>
+</body>
+</html>
